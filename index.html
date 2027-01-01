@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zentra - Your Digital Identity</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#0b1020;color:white;
+ min-height:100vh;
+}
+header{
+ padding:20px;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #26334d;
+}
+.logo{font-size:27px;font-weight:bold;color:#83aaff}
+.lang{background:#1d2b49;color:white;padding:9px;border-radius:8px}
+main{max-width:430px;margin:55px auto;padding:20px}
+.card{
+ background:#151f35;border:1px solid #2d4266;
+ border-radius:20px;padding:25px;
+}
+h1{text-align:center;font-size:34px;margin-bottom:8px}
+.sub{text-align:center;color:#a9b8d2;font-size:14px}
+input{
+ width:100%;padding:14px;margin-top:15px;
+ border-radius:10px;border:1px solid #435575;
+ background:#0d172a;color:white;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:17px;
+ background:#4279ed;color:white;border:0;
+ border-radius:10px;font-size:16px;font-weight:bold;
+}
+.switch{text-align:center;margin-top:22px;color:#a9b8d2}
+.switch a{color:#83aaff}
+footer{text-align:center;color:#7586a5;margin-top:30px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ZENTRA</div>
+ <select class="lang" onchange="changeLang(this.value)">
+  <option value="hi">हिंदी</option>
+  <option value="en">English</option>
+ </select>
+</header>
+<main>
+ <div class="card">
+  <h1>ZENTRA</h1>
+  <p class="sub" id="subtitle">आपकी अपनी डिजिटल पहचान</p>
+  <h2 id="heading">अपना Zentra ID बनाएँ</h2>
+  <input id="name" placeholder="आपका पूरा नाम">
+  <input id="username" placeholder="अपना Username चुनें">
+  <input id="email" type="email" placeholder="ईमेल पता">
+  <input id="password" type="password" placeholder="पासवर्ड बनाएँ">
+  <button id="create">Create Zentra ID</button>
+  <p class="switch" id="switch">पहले से अकाउंट है? <a href="#">Login</a></p>
+ </div>
+ <footer>© 2027 ZENTRA · Your Digital World</footer>
+</main>
+<script>
+function changeLang(lang){
+ document.documentElement.lang=lang;
+ document.getElementById('subtitle').textContent=
+ lang==='hi'?'आपकी अपनी डिजिटल पहचान':'Your Digital Identity';
+ document.getElementById('heading').textContent=
+ lang==='hi'?'अपना Zentra ID बनाएँ':'Create your Zentra ID';
+ document.getElementById('name').placeholder=
+ lang==='hi'?'आपका पूरा नाम':'Your full name';
+ document.getElementById('username').placeholder=
+ lang==='hi'?'अपना Username चुनें':'Choose your username';
+ document.getElementById('email').placeholder=
+ lang==='hi'?'ईमेल पता':'Email address';
+ document.getElementById('password').placeholder=
+ lang==='hi'?'पासवर्ड बनाएँ':'Create password';
+ document.getElementById('create').textContent=
+ lang==='hi'?'Zentra ID बनाएँ':'Create Zentra ID';
+ document.getElementById('switch').textContent=
+ lang==='hi'?'पहले से अकाउंट है? Login':'Already have an account? Login';
+}
+</script>
+</body>
+</html>
