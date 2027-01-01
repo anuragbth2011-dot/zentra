@@ -4,85 +4,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zentra - Your Digital Identity</title>
+<title>ZENTRA - Digital Identity</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#0b1020;color:white;
- min-height:100vh;
-}
-header{
- padding:20px;display:flex;
- justify-content:space-between;align-items:center;
- border-bottom:1px solid #26334d;
-}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293956}
 .logo{font-size:27px;font-weight:bold;color:#83aaff}
-.lang{background:#1d2b49;color:white;padding:9px;border-radius:8px}
-main{max-width:430px;margin:55px auto;padding:20px}
-.card{
- background:#151f35;border:1px solid #2d4266;
- border-radius:20px;padding:25px;
-}
-h1{text-align:center;font-size:34px;margin-bottom:8px}
-.sub{text-align:center;color:#a9b8d2;font-size:14px}
-input{
- width:100%;padding:14px;margin-top:15px;
- border-radius:10px;border:1px solid #435575;
- background:#0d172a;color:white;font-size:15px;
-}
-button{
- width:100%;padding:14px;margin-top:17px;
- background:#4279ed;color:white;border:0;
- border-radius:10px;font-size:16px;font-weight:bold;
-}
-.switch{text-align:center;margin-top:22px;color:#a9b8d2}
-.switch a{color:#83aaff}
-footer{text-align:center;color:#7586a5;margin-top:30px;font-size:12px}
+select,input{padding:14px;border-radius:10px;border:1px solid #405477;background:#0d172a;color:white;width:100%;font-size:16px}
+select{width:auto}
+main{max-width:450px;margin:45px auto;padding:15px}
+.card{background:#151f35;border:1px solid #30466b;border-radius:20px;padding:25px}
+h1{text-align:center;font-size:35px;margin:5px}
+.sub{text-align:center;color:#a9b8d2}
+h2{margin-top:30px}
+input{margin:9px 0}
+button{padding:14px;background:#4279ed;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;width:100%;margin-top:12px}
+.secondary{background:#263752}
+.link{color:#83aaff;text-align:center;cursor:pointer;margin-top:20px}
+.message{text-align:center;color:#a9c7ff;font-size:14px;line-height:1.5}
+.profile{text-align:center}
+.avatar{width:90px;height:90px;border-radius:50%;background:#30466b;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:35px}
+.hidden{display:none}
+footer{text-align:center;color:#7586a5;margin:30px 0;font-size:13px}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">ZENTRA</div>
- <select class="lang" onchange="changeLang(this.value)">
-  <option value="hi">हिंदी</option>
-  <option value="en">English</option>
- </select>
+<div class="logo">ZENTRA</div>
+<select id="language" onchange="setLanguage(this.value)">
+<option value="hi">हिंदी</option>
+<option value="en">English</option>
+</select>
 </header>
+
 <main>
- <div class="card">
-  <h1>ZENTRA</h1>
-  <p class="sub" id="subtitle">आपकी अपनी डिजिटल पहचान</p>
-  <h2 id="heading">अपना Zentra ID बनाएँ</h2>
-  <input id="name" placeholder="आपका पूरा नाम">
-  <input id="username" placeholder="अपना Username चुनें">
-  <input id="email" type="email" placeholder="ईमेल पता">
-  <input id="password" type="password" placeholder="पासवर्ड बनाएँ">
-  <button id="create">Create Zentra ID</button>
-  <p class="switch" id="switch">पहले से अकाउंट है? <a href="#">Login</a></p>
- </div>
- <footer>© 2027 ZENTRA · Your Digital World</footer>
+<section class="card" id="auth">
+<h1>ZENTRA</h1>
+<p class="sub" id="subtitle">आपकी अपनी डिजिटल पहचान</p>
+<h2 id="heading">अपना Zentra ID बनाएँ</h2>
+
+<div id="signupFields">
+<input id="fullname" placeholder="आपका पूरा नाम">
+<input id="username" placeholder="अपना Username चुनें">
+</div>
+<input id="email" type="email" placeholder="ईमेल पता">
+<input id="password" type="password" placeholder="पासवर्ड">
+<button id="submit" onclick="submitAuth()">Zentra ID बनाएँ</button>
+<p class="link" id="switch" onclick="toggleMode()">पहले से अकाउंट है? Login करें</p>
+<p class="message" id="message"></p>
+</section>
+
+<section class="card hidden profile" id="profile">
+<h1>ZENTRA</h1>
+<div class="avatar" id="avatar">Z</div>
+<h2 id="profileName"></h2>
+<p class="sub" id="profileUsername"></p>
+<p class="sub" id="profileEmail"></p>
+<h3 id="editTitle">प्रोफाइल सेटिंग</h3>
+<input id="editName" placeholder="अपना नाम">
+<button onclick="saveProfile()" id="save">प्रोफाइल सेव करें</button>
+<button class="secondary" onclick="logout()" id="logout">Logout</button>
+<p class="message" id="profileMessage"></p>
+</section>
+<footer>© 2027 ZENTRA · Your Digital World</footer>
 </main>
+
 <script>
-function changeLang(lang){
- document.documentElement.lang=lang;
- document.getElementById('subtitle').textContent=
- lang==='hi'?'आपकी अपनी डिजिटल पहचान':'Your Digital Identity';
- document.getElementById('heading').textContent=
- lang==='hi'?'अपना Zentra ID बनाएँ':'Create your Zentra ID';
- document.getElementById('name').placeholder=
- lang==='hi'?'आपका पूरा नाम':'Your full name';
- document.getElementById('username').placeholder=
- lang==='hi'?'अपना Username चुनें':'Choose your username';
- document.getElementById('email').placeholder=
- lang==='hi'?'ईमेल पता':'Email address';
- document.getElementById('password').placeholder=
- lang==='hi'?'पासवर्ड बनाएँ':'Create password';
- document.getElementById('create').textContent=
- lang==='hi'?'Zentra ID बनाएँ':'Create Zentra ID';
- document.getElementById('switch').textContent=
- lang==='hi'?'पहले से अकाउंट है? Login':'Already have an account? Login';
+const SUPABASE_URL = "https://nxqzvdarngntwwjyqtof.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dAXwMvO9hzCykqV45yGNfQ_s3sp8xsM";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let mode = "signup";
+let lang = "hi";
+
+const words = {
+hi:{
+subtitle:"आपकी अपनी डिजिटल पहचान",
+signup:"अपना Zentra ID बनाएँ",
+login:"Zentra ID से Login करें",
+name:"आपका पूरा नाम",username:"अपना Username चुनें",
+email:"ईमेल पता",password:"पासवर्ड",
+create:"Zentra ID बनाएँ",enter:"Login करें",
+switchSignup:"पहले से अकाउंट है? Login करें",
+switchLogin:"नया अकाउंट बनाना है? Sign Up करें",
+profile:"प्रोफाइल सेटिंग",save:"प्रोफाइल सेव करें",
+logout:"Logout",welcome:"आपका Zentra Profile",
+saved:"प्रोफाइल सेव हो गई।"
+},
+en:{
+subtitle:"Your Digital Identity",
+signup:"Create your Zentra ID",
+login:"Login to Zentra",
+name:"Your full name",username:"Choose your username",
+email:"Email address",password:"Password",
+create:"Create Zentra ID",enter:"Login",
+switchSignup:"Already have an account? Login",
+switchLogin:"New here? Create an account",
+profile:"Profile Settings",save:"Save Profile",
+logout:"Logout",welcome:"Your Zentra Profile",
+saved:"Profile saved."
 }
+};
+
+function setLanguage(value){
+lang=value;
+const w=words[lang];
+document.documentElement.lang=lang;
+document.getElementById("subtitle").textContent=w.subtitle;
+document.getElementById("heading").textContent=mode==="signup"?w.signup:w.login;
+document.getElementById("fullname").placeholder=w.name;
+document.getElementById("username").placeholder=w.username;
+document.getElementById("email").placeholder=w.email;
+document.getElementById("password").placeholder=w.password;
+document.getElementById("submit").textContent=mode==="signup"?w.create:w.enter;
+document.getElementById("switch").textContent=mode==="signup"?w.switchSignup:w.switchLogin;
+document.getElementById("editTitle").textContent=w.profile;
+document.getElementById("save").textContent=w.save;
+document.getElementById("logout").textContent=w.logout;
+}
+
+function toggleMode(){
+mode=mode==="signup"?"login":"signup";
+document.getElementById("signupFields").classList.toggle("hidden",mode==="login");
+document.getElementById("message").textContent="";
+setLanguage(lang);
+}
+
+async function submitAuth(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const message=document.getElementById("message");
+const button=document.getElementById("submit");
+
+if(!email||!password){
+message.textContent="ईमेल और पासवर्ड भरें।";
+return;
+}
+if(password.length<8){
+message.textContent="पासवर्ड कम से कम 8 अक्षर का रखें।";
+return;
+}
+button.disabled=true;
+message.textContent="कृपया प्रतीक्षा करें...";
+
+try{
+if(mode==="signup"){
+const full_name=document.getElementById("fullname").value.trim();
+const username=document.getElementById("username").value.trim().toLowerCase();
+
+if(!full_name||!username){
+throw new Error("अपना नाम और Username भरें।");
+}
+if(!/^[a-z0-9_]{3,20}$/.test(username)){
+throw new Error("Username में 3-20 अंग्रेजी अक्षर, अंक या _ इस्तेमाल करें।");
+}
+
+const {data,error}=await db.auth.signUp({
+email,password,
+options:{data:{full_name,username,language:lang}}
+});
+if(error)throw error;
+
+if(data.session){
+await showProfile();
+}else{
+message.textContent="अकाउंट बनाने की प्रक्रिया शुरू हो गई है। अपने ईमेल में Supabase का confirmation link खोलें, फिर Login करें।";
+}
+}else{
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+await showProfile();
+}
+}catch(e){
+message.textContent=e.message||"कुछ समस्या हुई। दोबारा कोशिश करें।";
+}finally{
+button.disabled=false;
+}
+}
+
+async function showProfile(){
+const {data:{user}}=await db.auth.getUser();
+if(!user)return;
+const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
+if(error)throw error;
+
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("profile").classList.remove("hidden");
+document.getElementById("profileName").textContent=data.full_name;
+document.getElementById("profileUsername").textContent="@"+data.username+"@zentra";
+document.getElementById("profileEmail").textContent=user.email;
+document.getElementById("editName").value=data.full_name;
+document.getElementById("avatar").textContent=data.full_name.charAt(0).toUpperCase();
+}
+
+async function saveProfile(){
+const name=document.getElementById("editName").value.trim();
+const msg=document.getElementById("profileMessage");
+if(!name){msg.textContent="नाम भरें।";return;}
+const {data:{user}}=await db.auth.getUser();
+const {error}=await db.from("profiles").update({full_name:name}).eq("id",user.id);
+if(error){msg.textContent=error.message;return;}
+document.getElementById("profileName").textContent=name;
+document.getElementById("avatar").textContent=name.charAt(0).toUpperCase();
+msg.textContent=words[lang].saved;
+}
+
+async function logout(){
+await db.auth.signOut();
+document.getElementById("profile").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+document.getElementById("password").value="";
+document.getElementById("message").textContent="";
+}
+
+(async()=>{
+const {data:{session}}=await db.auth.getSession();
+if(session){
+try{await showProfile();}
+catch(e){document.getElementById("profileMessage").textContent=e.message;}
+}
+setLanguage(lang);
+})();
 </script>
 </body>
 </html>
