@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENTRA MAIL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#111c32;border-bottom:1px solid #30466b;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#83aaff}
+main{max-width:950px;margin:25px auto;padding:15px}
+.layout{display:grid;grid-template-columns:190px 1fr;gap:15px}
+.card{background:#151f35;border:1px solid #30466b;border-radius:15px;padding:18px}
+button{border:0;border-radius:9px;padding:12px;background:#4279ed;color:white;font-weight:bold;cursor:pointer}
+.menu button{width:100%;margin-bottom:10px;text-align:left;background:#243653}
+.menu button.active{background:#4279ed}
+.compose{width:100%;margin-bottom:15px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#0d172a;color:white;border:1px solid #405477;border-radius:9px}
+textarea{min-height:140px;resize:vertical}
+.mail{padding:15px;border-bottom:1px solid #30466b;cursor:pointer}
+.mail:hover{background:#202e49}
+.muted{color:#9aaccb;font-size:13px}
+.hidden{display:none}
+@media(max-width:600px){
+.layout{grid-template-columns:1fr}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu button{margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ZENTRA MAIL</div>
+<div class="muted">Your Digital Mail</div>
+</header>
+
+<main>
+<div class="layout">
+
+<aside class="card menu">
+<button class="compose" onclick="showPage('compose')">+ Compose</button>
+<button class="active" onclick="showPage('inbox',this)">Inbox</button>
+<button onclick="showPage('sent',this)">Sent</button>
+<button onclick="showPage('drafts',this)">Drafts</button>
+<button onclick="showPage('trash',this)">Trash</button>
+</aside>
+
+<section class="card">
+
+<div id="inbox">
+<h2>Inbox</h2>
+<p class="muted">आपके प्राप्त ईमेल यहाँ दिखाई देंगे।</p>
+<div id="inboxList" class="muted">अभी कोई ईमेल नहीं है।</div>
+</div>
+
+<div id="sent" class="hidden">
+<h2>Sent Mail</h2>
+<div id="sentList" class="muted">अभी कोई ईमेल नहीं भेजा गया।</div>
+</div>
+
+<div id="drafts" class="hidden">
+<h2>Drafts</h2>
+<div id="draftList" class="muted">कोई Draft नहीं है।</div>
+</div>
+
+<div id="trash" class="hidden">
+<h2>Trash</h2>
+<div class="muted">Trash खाली है।</div>
+</div>
+
+<div id="compose" class="hidden">
+<h2>New Message</h2>
+<input id="to" type="email" placeholder="To: ईमेल पता">
+<input id="subject" placeholder="Subject">
+<textarea id="body" placeholder="अपना संदेश लिखें..."></textarea>
+<button onclick="saveDraft()">Save Draft</button>
+<button onclick="sendDemo()">Send</button>
+<p id="message" class="muted"></p>
+</div>
+
+</section>
+</div>
+</main>
+
+<script>
+let sentMails=[];
+let drafts=[];
+
+function showPage(page,button){
+["inbox","sent","drafts","trash","compose"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+}
+
+function saveDraft(){
+const subject=document.getElementById("subject").value;
+const body=document.getElementById("body").value;
+drafts.push({subject,body});
+document.getElementById("draftList").textContent=
+drafts.map(d=>d.subject||"(बिना Subject)").join(" • ");
+document.getElementById("message").textContent="Draft सेव हो गया।";
+}
+
+function sendDemo(){
+document.getElementById("message").textContent=
+"यह Demo है। वास्तविक ईमेल भेजने की सेवा अभी जुड़ी नहीं है।";
+}
+</script>
+</body>
+</html>
