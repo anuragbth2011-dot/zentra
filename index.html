@@ -25,6 +25,8 @@ button{padding:14px;background:#4279ed;color:white;border:0;border-radius:10px;f
 .message{text-align:center;color:#a9c7ff;font-size:14px;line-height:1.5}
 .profile{text-align:center}
 .avatar{width:90px;height:90px;border-radius:50%;background:#30466b;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:35px}
+  .avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .hidden{display:none}
 footer{text-align:center;color:#7586a5;margin:30px 0;font-size:13px}
 </style>
@@ -57,7 +59,10 @@ footer{text-align:center;color:#7586a5;margin:30px 0;font-size:13px}
 
 <section class="card hidden profile" id="profile">
 <h1>ZENTRA</h1>
-<div class="avatar" id="avatar">Z</div>
+<div class="avatar" id="avatar">
+  <img id="avatarImage" class="hidden" alt="Profile photo">
+  <span id="avatarInitial">Z</span>
+</div>
   <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp">
 <button onclick="uploadAvatar()">प्रोफाइल फोटो अपलोड करें</button>
 <h2 id="profileName"></h2>
@@ -185,7 +190,68 @@ button.disabled=false;
 }
 }
 
-async function showProfile(){
+  async function uploadAvatar(){
+  const file = document.getElementById("avatarFile").files[0];
+  const msg = document.getElementById("profileMessage");
+
+  if(!file){
+    msg.textContent = "पहले फोटो चुनें।";
+    return;
+  }
+
+  if(file.size > 2 * 1024 * 1024){
+    msg.textContent = "फोटो 2 MB से छोटी होनी चाहिए।";
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    msg.textContent = "केवल JPG, PNG या WebP फोटो चुनें।";
+    return;
+  }
+
+  try{
+    const {data:{user}} = await db.auth.getUser();
+    if(!user) throw new Error("पहले Login करें।");
+
+    const path = user.id + "/" + Date.now() + "-" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+    const {error} = await db.storage.from("avatars")
+      .upload(path,file,{contentType:file.type});
+
+    if(error) throw error;
+
+    const {error:updateError} = await db.from("profiles")
+      .update({avatar_url:path}).eq("id",user.id);
+
+    if(updateError) throw updateError;
+
+    msg.textContent = "प्रोफाइल फोटो अपलोड हो गई।";
+    await showProfile();
+
+  }catch(e){
+    msg.textContent = e.message || "अपलोड नहीं हुआ।";
+  }
+  }
+const initial = document.getElementById("avatarInitial");
+const image = document.getElementById("avatarImage");
+
+initial.textContent = data.full_name.charAt(0).toUpperCase();
+
+if(data.avatar_url){
+  const {data:photo} = await db.storage
+    .from("avatars")
+    .createSignedUrl(data.avatar_url, 3600);
+
+  if(photo?.signedUrl){
+    image.src = photo.signedUrl;
+    image.classList.remove("hidden");
+    initial.classList.add("hidden");
+  }
+}else{
+  image.classList.add("hidden");
+  initial.classList.remove("hidden");
+}
 const {data:{user}}=await db.auth.getUser();
 if(!user)return;
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
