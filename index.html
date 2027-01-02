@@ -271,7 +271,30 @@ async function showProfile(){
     initial.classList.remove("hidden");
   }
 }
-const name=document.getElementById("editName").value.trim();
+async function saveProfile(){
+  const name=document.getElementById("editName").value.trim();
+  const msg=document.getElementById("profileMessage");
+
+  if(!name){
+    msg.textContent="नाम भरें।";
+    return;
+  }
+
+  const {data:{user}}=await db.auth.getUser();
+
+  const {error}=await db.from("profiles")
+    .update({full_name:name}).eq("id",user.id);
+
+  if(error){
+    msg.textContent=error.message;
+    return;
+  }
+
+  document.getElementById("profileName").textContent=name;
+  document.getElementById("avatarInitial").textContent=name.charAt(0).toUpperCase();
+
+  msg.textContent=words[lang].saved;
+}
 const msg=document.getElementById("profileMessage");
 if(!name){msg.textContent="नाम भरें।";return;}
 const {data:{user}}=await db.auth.getUser();
