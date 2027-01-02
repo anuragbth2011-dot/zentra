@@ -1,262 +1,503 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZENTRA - Digital Identity</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
-header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293956}
-.logo{font-size:27px;font-weight:bold;color:#83aaff}
-select,input{padding:14px;border-radius:10px;border:1px solid #405477;background:#0d172a;color:white;width:100%;font-size:16px}
+
+body{
+  margin:0;
+  background:#0b1020;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  padding:18px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #293956;
+}
+
+.logo{
+  font-size:27px;
+  font-weight:bold;
+  color:#83aaff;
+}
+
+select,input{
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #405477;
+  background:#0d172a;
+  color:white;
+  width:100%;
+  font-size:16px;
+}
+
 select{width:auto}
-main{max-width:450px;margin:45px auto;padding:15px}
-.card{background:#151f35;border:1px solid #30466b;border-radius:20px;padding:25px}
-h1{text-align:center;font-size:35px;margin:5px}
-.sub{text-align:center;color:#a9b8d2}
+
+main{
+  max-width:450px;
+  margin:45px auto;
+  padding:15px;
+}
+
+.card{
+  background:#151f35;
+  border:1px solid #30466b;
+  border-radius:20px;
+  padding:25px;
+}
+
+h1{
+  text-align:center;
+  font-size:35px;
+  margin:5px;
+}
+
+.sub{
+  text-align:center;
+  color:#a9b8d2;
+}
+
 h2{margin-top:30px}
+
 input{margin:9px 0}
-button{padding:14px;background:#4279ed;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;width:100%;margin-top:12px}
+
+button{
+  padding:14px;
+  background:#4279ed;
+  color:white;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:bold;
+  width:100%;
+  margin-top:12px;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
 .secondary{background:#263752}
-.link{color:#83aaff;text-align:center;cursor:pointer;margin-top:20px}
-.message{text-align:center;color:#a9c7ff;font-size:14px;line-height:1.5}
+
+.link{
+  color:#83aaff;
+  text-align:center;
+  cursor:pointer;
+  margin-top:20px;
+}
+
+.message{
+  text-align:center;
+  color:#a9c7ff;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
 .profile{text-align:center}
-.avatar{width:90px;height:90px;border-radius:50%;background:#30466b;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:35px}
-  .avatar{overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+.avatar{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  background:#30466b;
+  margin:20px auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:35px;
+  overflow:hidden;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
 .hidden{display:none}
-footer{text-align:center;color:#7586a5;margin:30px 0;font-size:13px}
+
+footer{
+  text-align:center;
+  color:#7586a5;
+  margin:30px 0;
+  font-size:13px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">ZENTRA</div>
-<select id="language" onchange="setLanguage(this.value)">
-<option value="hi">हिंदी</option>
-<option value="en">English</option>
-</select>
+  <div class="logo">ZENTRA</div>
+
+  <select id="language" onchange="setLanguage(this.value)">
+    <option value="hi">हिंदी</option>
+    <option value="en">English</option>
+  </select>
 </header>
 
 <main>
-<section class="card" id="auth">
-<h1>ZENTRA</h1>
-<p class="sub" id="subtitle">आपकी अपनी डिजिटल पहचान</p>
-<h2 id="heading">अपना Zentra ID बनाएँ</h2>
 
-<div id="signupFields">
-<input id="fullname" placeholder="आपका पूरा नाम">
-<input id="username" placeholder="अपना Username चुनें">
-</div>
-<input id="email" type="email" placeholder="ईमेल पता">
-<input id="password" type="password" placeholder="पासवर्ड">
-<button id="submit" onclick="submitAuth()">Zentra ID बनाएँ</button>
-<p class="link" id="switch" onclick="toggleMode()">पहले से अकाउंट है? Login करें</p>
-<p class="message" id="message"></p>
+<section class="card" id="auth">
+
+  <h1>ZENTRA</h1>
+
+  <p class="sub" id="subtitle">आपकी अपनी डिजिटल पहचान</p>
+
+  <h2 id="heading">अपना Zentra ID बनाएँ</h2>
+
+  <div id="signupFields">
+    <input id="fullname" placeholder="आपका पूरा नाम">
+    <input id="username" placeholder="अपना Username चुनें">
+  </div>
+
+  <input id="email" type="email" placeholder="ईमेल पता" autocomplete="email">
+
+  <input id="password" type="password" placeholder="पासवर्ड" autocomplete="current-password">
+
+  <button id="submit" onclick="submitAuth()">Zentra ID बनाएँ</button>
+
+  <p class="link" id="switch" onclick="toggleMode()">
+    पहले से अकाउंट है? Login करें
+  </p>
+
+  <p class="message" id="message"></p>
+
 </section>
+
 
 <section class="card hidden profile" id="profile">
-<h1>ZENTRA</h1>
-<div class="avatar" id="avatar">
-  <img id="avatarImage" class="hidden" alt="Profile photo">
-  <span id="avatarInitial">Z</span>
-</div>
+
+  <h1>ZENTRA</h1>
+
+  <div class="avatar">
+    <img id="avatarImage" class="hidden" alt="Profile photo">
+    <span id="avatarInitial">Z</span>
+  </div>
+
   <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp">
-<button onclick="uploadAvatar()">प्रोफाइल फोटो अपलोड करें</button>
-<h2 id="profileName"></h2>
-<p class="sub" id="profileUsername"></p>
-<p class="sub" id="profileEmail"></p>
-<h3 id="editTitle">प्रोफाइल सेटिंग</h3>
-<input id="editName" placeholder="अपना नाम">
-<button onclick="saveProfile()" id="save">प्रोफाइल सेव करें</button>
-<button class="secondary" onclick="logout()" id="logout">Logout</button>
-<p class="message" id="profileMessage"></p>
+
+  <button onclick="uploadAvatar()" id="uploadButton">
+    प्रोफाइल फोटो अपलोड करें
+  </button>
+
+  <h2 id="profileName"></h2>
+
+  <p class="sub" id="profileUsername"></p>
+
+  <p class="sub" id="profileEmail"></p>
+
+  <h3 id="editTitle">प्रोफाइल सेटिंग</h3>
+
+  <input id="editName" placeholder="अपना नाम">
+
+  <button onclick="saveProfile()" id="save">
+    प्रोफाइल सेव करें
+  </button>
+
+  <button class="secondary" onclick="logout()" id="logout">
+    Logout
+  </button>
+
+  <p class="message" id="profileMessage"></p>
+
 </section>
+
 <footer>© 2027 ZENTRA · Your Digital World</footer>
+
 </main>
 
 <script>
+
+// ==================================
+// 1. SUPABASE CONFIGURATION
+// ==================================
+
 const SUPABASE_URL = "https://nxqzvdarngntwwjyqtof.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_dAXwMvO9hzCykqV45yGNfQ_s3sp8xsM";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+// ==================================
+// 2. APP SETTINGS
+// ==================================
 
 let mode = "signup";
 let lang = "hi";
 
 const words = {
+
 hi:{
-subtitle:"आपकी अपनी डिजिटल पहचान",
-signup:"अपना Zentra ID बनाएँ",
-login:"Zentra ID से Login करें",
-name:"आपका पूरा नाम",username:"अपना Username चुनें",
-email:"ईमेल पता",password:"पासवर्ड",
-create:"Zentra ID बनाएँ",enter:"Login करें",
-switchSignup:"पहले से अकाउंट है? Login करें",
-switchLogin:"नया अकाउंट बनाना है? Sign Up करें",
-profile:"प्रोफाइल सेटिंग",save:"प्रोफाइल सेव करें",
-logout:"Logout",welcome:"आपका Zentra Profile",
-saved:"प्रोफाइल सेव हो गई।"
+  subtitle:"आपकी अपनी डिजिटल पहचान",
+  signup:"अपना Zentra ID बनाएँ",
+  login:"Zentra ID से Login करें",
+  name:"आपका पूरा नाम",
+  username:"अपना Username चुनें",
+  email:"ईमेल पता",
+  password:"पासवर्ड",
+  create:"Zentra ID बनाएँ",
+  enter:"Login करें",
+  switchSignup:"पहले से अकाउंट है? Login करें",
+  switchLogin:"नया अकाउंट बनाना है? Sign Up करें",
+  profile:"प्रोफाइल सेटिंग",
+  save:"प्रोफाइल सेव करें",
+  logout:"Logout",
+  saved:"प्रोफाइल सेव हो गई।",
+  upload:"प्रोफाइल फोटो अपलोड करें"
 },
+
 en:{
-subtitle:"Your Digital Identity",
-signup:"Create your Zentra ID",
-login:"Login to Zentra",
-name:"Your full name",username:"Choose your username",
-email:"Email address",password:"Password",
-create:"Create Zentra ID",enter:"Login",
-switchSignup:"Already have an account? Login",
-switchLogin:"New here? Create an account",
-profile:"Profile Settings",save:"Save Profile",
-logout:"Logout",welcome:"Your Zentra Profile",
-saved:"Profile saved."
+  subtitle:"Your Digital Identity",
+  signup:"Create your Zentra ID",
+  login:"Login to Zentra",
+  name:"Your full name",
+  username:"Choose your username",
+  email:"Email address",
+  password:"Password",
+  create:"Create Zentra ID",
+  enter:"Login",
+  switchSignup:"Already have an account? Login",
+  switchLogin:"New here? Create an account",
+  profile:"Profile Settings",
+  save:"Save Profile",
+  logout:"Logout",
+  saved:"Profile saved.",
+  upload:"Upload Profile Photo"
 }
+
 };
 
+
+// ==================================
+// 3. LANGUAGE SETTINGS
+// ==================================
+
 function setLanguage(value){
-lang=value;
-const w=words[lang];
-document.documentElement.lang=lang;
-document.getElementById("subtitle").textContent=w.subtitle;
-document.getElementById("heading").textContent=mode==="signup"?w.signup:w.login;
-document.getElementById("fullname").placeholder=w.name;
-document.getElementById("username").placeholder=w.username;
-document.getElementById("email").placeholder=w.email;
-document.getElementById("password").placeholder=w.password;
-document.getElementById("submit").textContent=mode==="signup"?w.create:w.enter;
-document.getElementById("switch").textContent=mode==="signup"?w.switchSignup:w.switchLogin;
-document.getElementById("editTitle").textContent=w.profile;
-document.getElementById("save").textContent=w.save;
-document.getElementById("logout").textContent=w.logout;
+
+  lang = value;
+
+  const w = words[lang];
+
+  document.documentElement.lang = lang;
+
+  document.getElementById("subtitle").textContent = w.subtitle;
+
+  document.getElementById("heading").textContent =
+    mode === "signup" ? w.signup : w.login;
+
+  document.getElementById("fullname").placeholder = w.name;
+
+  document.getElementById("username").placeholder = w.username;
+
+  document.getElementById("email").placeholder = w.email;
+
+  document.getElementById("password").placeholder = w.password;
+
+  document.getElementById("submit").textContent =
+    mode === "signup" ? w.create : w.enter;
+
+  document.getElementById("switch").textContent =
+    mode === "signup" ? w.switchSignup : w.switchLogin;
+
+  document.getElementById("editTitle").textContent = w.profile;
+
+  document.getElementById("save").textContent = w.save;
+
+  document.getElementById("logout").textContent = w.logout;
+
+  document.getElementById("uploadButton").textContent = w.upload;
 }
+
+
+// ==================================
+// 4. SIGNUP / LOGIN MODE
+// ==================================
 
 function toggleMode(){
-mode=mode==="signup"?"login":"signup";
-document.getElementById("signupFields").classList.toggle("hidden",mode==="login");
-document.getElementById("message").textContent="";
-setLanguage(lang);
+
+  mode = mode === "signup" ? "login" : "signup";
+
+  document.getElementById("signupFields")
+    .classList.toggle("hidden", mode === "login");
+
+  document.getElementById("message").textContent = "";
+
+  document.getElementById("password").value = "";
+
+  setLanguage(lang);
 }
+
+
+// ==================================
+// 5. SIGNUP AND LOGIN
+// ==================================
 
 async function submitAuth(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const message=document.getElementById("message");
-const button=document.getElementById("submit");
 
-if(!email||!password){
-message.textContent="ईमेल और पासवर्ड भरें।";
-return;
-}
-if(password.length<8){
-message.textContent="पासवर्ड कम से कम 8 अक्षर का रखें।";
-return;
-}
-button.disabled=true;
-message.textContent="कृपया प्रतीक्षा करें...";
+  const email = document.getElementById("email").value.trim();
 
-try{
-if(mode==="signup"){
-const full_name=document.getElementById("fullname").value.trim();
-const username=document.getElementById("username").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
 
-if(!full_name||!username){
-throw new Error("अपना नाम और Username भरें।");
-}
-if(!/^[a-z0-9_]{3,20}$/.test(username)){
-throw new Error("Username में 3-20 अंग्रेजी अक्षर, अंक या _ इस्तेमाल करें।");
-}
+  const message = document.getElementById("message");
 
-const {data,error}=await db.auth.signUp({
-email,password,
-options:{data:{full_name,username,language:lang}}
-});
-if(error)throw error;
+  const button = document.getElementById("submit");
 
-if(data.session){
-await showProfile();
-}else{
-message.textContent="अकाउंट बनाने की प्रक्रिया शुरू हो गई है। अपने ईमेल में Supabase का confirmation link खोलें, फिर Login करें।";
-}
-}else{
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-await showProfile();
-}
-}catch(e){
-message.textContent=e.message||"कुछ समस्या हुई। दोबारा कोशिश करें।";
-}finally{
-button.disabled=false;
-}
-}
+  if(!email || !password){
 
-  async function uploadAvatar(){
-  const file = document.getElementById("avatarFile").files[0];
-  const msg = document.getElementById("profileMessage");
+    message.textContent = "ईमेल और पासवर्ड भरें।";
 
-  if(!file){
-    msg.textContent = "पहले फोटो चुनें।";
     return;
   }
 
-  if(file.size > 2 * 1024 * 1024){
-    msg.textContent = "फोटो 2 MB से छोटी होनी चाहिए।";
+  if(password.length < 8){
+
+    message.textContent = "पासवर्ड कम से कम 8 अक्षर का रखें।";
+
     return;
   }
 
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    msg.textContent = "केवल JPG, PNG या WebP फोटो चुनें।";
-    return;
-  }
+  button.disabled = true;
+
+  message.textContent = "कृपया प्रतीक्षा करें...";
 
   try{
-    const {data:{user}} = await db.auth.getUser();
-    if(!user) throw new Error("पहले Login करें।");
 
-    const path = user.id + "/" + Date.now() + "-" +
-      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    if(mode === "signup"){
 
-    const {error} = await db.storage.from("avatars")
-      .upload(path,file,{contentType:file.type});
+      const full_name = document.getElementById("fullname").value.trim();
 
-    if(error) throw error;
+      const username = document.getElementById("username").value.trim().toLowerCase();
 
-    const {error:updateError} = await db.from("profiles")
-      .update({avatar_url:path}).eq("id",user.id);
+      if(!full_name || !username){
 
-    if(updateError) throw updateError;
+        throw new Error("अपना नाम और Username भरें।");
+      }
 
-    await showProfile();
-    msg.textContent = "प्रोफाइल फोटो अपलोड हो गई।";
+      if(!/^[a-z0-9_]{3,20}$/.test(username)){
 
-  }catch(e){
-    msg.textContent = e.message || "अपलोड नहीं हुआ।";
+        throw new Error("Username में 3-20 अंग्रेजी अक्षर, अंक या _ इस्तेमाल करें।");
+      }
+
+      const {data,error} = await db.auth.signUp({
+
+        email:email,
+
+        password:password,
+
+        options:{
+          data:{
+            full_name:full_name,
+            username:username,
+            language:lang
+          }
+        }
+
+      });
+
+      if(error) throw error;
+
+      if(data.session){
+
+        await showProfile();
+
+      }else{
+
+        message.textContent =
+          "अकाउंट बनाने की प्रक्रिया शुरू हो गई है। अपने ईमेल में Supabase का confirmation link खोलें, फिर Login करें।";
+
+      }
+
+    }else{
+
+      const {error} = await db.auth.signInWithPassword({
+
+        email:email,
+
+        password:password
+
+      });
+
+      if(error) throw error;
+
+      await showProfile();
+
+    }
+
+  }catch(error){
+
+    message.textContent = error.message || "कुछ समस्या हुई।";
+
+  }finally{
+
+    button.disabled = false;
+
   }
+
 }
 
+
+// ==================================
+// 6. PROFILE DISPLAY
+// ==================================
+
 async function showProfile(){
-  const {data:{user}} = await db.auth.getUser();
-  if(!user) return;
+
+  const {data:{user},error:userError} = await db.auth.getUser();
+
+  if(userError) throw userError;
+
+  if(!user){
+
+    throw new Error("Login नहीं मिला।");
+
+  }
 
   const {data,error} = await db.from("profiles")
-    .select("*").eq("id",user.id).single();
+    .select("*")
+    .eq("id",user.id)
+    .single();
 
   if(error) throw error;
 
   document.getElementById("auth").classList.add("hidden");
+
   document.getElementById("profile").classList.remove("hidden");
 
   document.getElementById("profileName").textContent = data.full_name;
-  document.getElementById("profileUsername").textContent = "@"+data.username+"@zentra";
-  document.getElementById("profileEmail").textContent = user.email;
+
+  document.getElementById("profileUsername").textContent =
+    "@" + data.username + "@zentra";
+
+  document.getElementById("profileEmail").textContent = user.email || "";
+
   document.getElementById("editName").value = data.full_name;
 
   const initial = document.getElementById("avatarInitial");
+
   const image = document.getElementById("avatarImage");
 
   initial.textContent = data.full_name.charAt(0).toUpperCase();
 
   if(data.avatar_url){
+
     const {data:photo,error:photoError} = await db.storage
       .from("avatars")
       .createSignedUrl(data.avatar_url,3600);
@@ -264,63 +505,230 @@ async function showProfile(){
     if(photoError) throw photoError;
 
     image.src = photo.signedUrl;
+
     image.classList.remove("hidden");
+
     initial.classList.add("hidden");
+
   }else{
+
     image.classList.add("hidden");
+
+    image.removeAttribute("src");
+
     initial.classList.remove("hidden");
+
   }
+
 }
+
+
+// ==================================
+// 7. SAVE PROFILE
+// ==================================
+
 async function saveProfile(){
-  const name=document.getElementById("editName").value.trim();
-  const msg=document.getElementById("profileMessage");
+
+  const name = document.getElementById("editName").value.trim();
+
+  const msg = document.getElementById("profileMessage");
+
+  const button = document.getElementById("save");
 
   if(!name){
-    msg.textContent="नाम भरें।";
+
+    msg.textContent = "नाम भरें।";
+
     return;
   }
 
-  const {data:{user}}=await db.auth.getUser();
+  button.disabled = true;
 
-  const {error}=await db.from("profiles")
-    .update({full_name:name}).eq("id",user.id);
+  try{
 
-  if(error){
-    msg.textContent=error.message;
+    const {data:{user},error:userError} = await db.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(!user) throw new Error("पहले Login करें।");
+
+    const {error} = await db.from("profiles")
+      .update({full_name:name})
+      .eq("id",user.id);
+
+    if(error) throw error;
+
+    document.getElementById("profileName").textContent = name;
+
+    document.getElementById("avatarInitial").textContent =
+      name.charAt(0).toUpperCase();
+
+    msg.textContent = words[lang].saved;
+
+  }catch(error){
+
+    msg.textContent = error.message;
+
+  }finally{
+
+    button.disabled = false;
+
+  }
+
+}
+
+
+// ==================================
+// 8. PROFILE PHOTO UPLOAD
+// ==================================
+
+async function uploadAvatar(){
+
+  const file = document.getElementById("avatarFile").files[0];
+
+  const msg = document.getElementById("profileMessage");
+
+  const button = document.getElementById("uploadButton");
+
+  if(!file){
+
+    msg.textContent = "पहले फोटो चुनें।";
+
     return;
   }
 
-  document.getElementById("profileName").textContent=name;
-  document.getElementById("avatarInitial").textContent=name.charAt(0).toUpperCase();
+  if(file.size > 2 * 1024 * 1024){
 
-  msg.textContent=words[lang].saved;
+    msg.textContent = "फोटो 2 MB से छोटी होनी चाहिए।";
+
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+
+    msg.textContent = "केवल JPG, PNG या WebP फोटो चुनें।";
+
+    return;
+  }
+
+  button.disabled = true;
+
+  try{
+
+    const {data:{user},error:userError} = await db.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(!user) throw new Error("पहले Login करें।");
+
+    const path = user.id + "/" + Date.now() + "-" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+    const {error} = await db.storage
+      .from("avatars")
+      .upload(path,file,{
+        contentType:file.type
+      });
+
+    if(error) throw error;
+
+    const {error:updateError} = await db.from("profiles")
+      .update({avatar_url:path})
+      .eq("id",user.id);
+
+    if(updateError) throw updateError;
+
+    await showProfile();
+
+    msg.textContent = "प्रोफाइल फोटो अपलोड हो गई।";
+
+    document.getElementById("avatarFile").value = "";
+
+  }catch(error){
+
+    msg.textContent = error.message || "फोटो अपलोड नहीं हुई।";
+
+  }finally{
+
+    button.disabled = false;
+
+  }
+
 }
-const msg=document.getElementById("profileMessage");
-if(!name){msg.textContent="नाम भरें।";return;}
-const {data:{user}}=await db.auth.getUser();
-const {error}=await db.from("profiles").update({full_name:name}).eq("id",user.id);
-if(error){msg.textContent=error.message;return;}
-document.getElementById("profileName").textContent=name;
-document.getElementById("avatarInitial").textContent=name.charAt(0).toUpperCase();
-msg.textContent=words[lang].saved;
-}
+
+
+// ==================================
+// 9. LOGOUT
+// ==================================
 
 async function logout(){
-await db.auth.signOut();
-document.getElementById("profile").classList.add("hidden");
-document.getElementById("auth").classList.remove("hidden");
-document.getElementById("password").value="";
-document.getElementById("message").textContent="";
+
+  const button = document.getElementById("logout");
+
+  button.disabled = true;
+
+  try{
+
+    const {error} = await db.auth.signOut();
+
+    if(error) throw error;
+
+    document.getElementById("profile").classList.add("hidden");
+
+    document.getElementById("auth").classList.remove("hidden");
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("message").textContent = "";
+
+    document.getElementById("profileMessage").textContent = "";
+
+  }catch(error){
+
+    document.getElementById("profileMessage").textContent = error.message;
+
+  }finally{
+
+    button.disabled = false;
+
+  }
+
 }
 
-(async()=>{
-const {data:{session}}=await db.auth.getSession();
-if(session){
-try{await showProfile();}
-catch(e){document.getElementById("profileMessage").textContent=e.message;}
+
+// ==================================
+// 10. INITIAL SESSION CHECK
+// ==================================
+
+async function initializeApp(){
+
+  try{
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(data.session){
+
+      await showProfile();
+
+    }
+
+  }catch(error){
+
+    document.getElementById("message").textContent =
+      error.message || "ऐप लोड करने में समस्या हुई।";
+
+  }
+
+  setLanguage(lang);
+
 }
-setLanguage(lang);
-})();
+
+initializeApp();
+
 </script>
+
 </body>
 </html>
+
