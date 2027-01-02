@@ -226,47 +226,51 @@ button.disabled=false;
 
     if(updateError) throw updateError;
 
-    msg.textContent = "प्रोफाइल फोटो अपलोड हो गई।";
     await showProfile();
+    msg.textContent = "प्रोफाइल फोटो अपलोड हो गई।";
 
   }catch(e){
     msg.textContent = e.message || "अपलोड नहीं हुआ।";
   }
-  }
-const initial = document.getElementById("avatarInitial");
-const image = document.getElementById("avatarImage");
+}
 
-initial.textContent = data.full_name.charAt(0).toUpperCase();
+async function showProfile(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user) return;
 
-if(data.avatar_url){
-  const {data:photo} = await db.storage
-    .from("avatars")
-    .createSignedUrl(data.avatar_url, 3600);
+  const {data,error} = await db.from("profiles")
+    .select("*").eq("id",user.id).single();
 
-  if(photo?.signedUrl){
+  if(error) throw error;
+
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("profile").classList.remove("hidden");
+
+  document.getElementById("profileName").textContent = data.full_name;
+  document.getElementById("profileUsername").textContent = "@"+data.username+"@zentra";
+  document.getElementById("profileEmail").textContent = user.email;
+  document.getElementById("editName").value = data.full_name;
+
+  const initial = document.getElementById("avatarInitial");
+  const image = document.getElementById("avatarImage");
+
+  initial.textContent = data.full_name.charAt(0).toUpperCase();
+
+  if(data.avatar_url){
+    const {data:photo,error:photoError} = await db.storage
+      .from("avatars")
+      .createSignedUrl(data.avatar_url,3600);
+
+    if(photoError) throw photoError;
+
     image.src = photo.signedUrl;
     image.classList.remove("hidden");
     initial.classList.add("hidden");
+  }else{
+    image.classList.add("hidden");
+    initial.classList.remove("hidden");
   }
-}else{
-  image.classList.add("hidden");
-  initial.classList.remove("hidden");
 }
-const {data:{user}}=await db.auth.getUser();
-if(!user)return;
-const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
-if(error)throw error;
-
-document.getElementById("auth").classList.add("hidden");
-document.getElementById("profile").classList.remove("hidden");
-document.getElementById("profileName").textContent=data.full_name;
-document.getElementById("profileUsername").textContent="@"+data.username+"@zentra";
-document.getElementById("profileEmail").textContent=user.email;
-document.getElementById("editName").value=data.full_name;
-document.getElementById("avatar").textContent=data.full_name.charAt(0).toUpperCase();
-}
-
-async function saveProfile(){
 const name=document.getElementById("editName").value.trim();
 const msg=document.getElementById("profileMessage");
 if(!name){msg.textContent="नाम भरें।";return;}
@@ -274,7 +278,7 @@ const {data:{user}}=await db.auth.getUser();
 const {error}=await db.from("profiles").update({full_name:name}).eq("id",user.id);
 if(error){msg.textContent=error.message;return;}
 document.getElementById("profileName").textContent=name;
-document.getElementById("avatar").textContent=name.charAt(0).toUpperCase();
+document.getElementById("avatarInitial").textContent=name.charAt(0).toUpperCase();
 msg.textContent=words[lang].saved;
 }
 
